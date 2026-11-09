@@ -1,0 +1,52 @@
+# https://taskfile.dev
+# 使い方: `task` でタスク一覧、`task <name>` で実行
+# スクリプトは MSYS2 / Git Bash の bash で動かす (PATH の先頭の bash が WSL だと jq が無くて止まる)
+version: '3'
+
+tasks:
+  default:
+    desc: タスク一覧を表示
+    silent: true
+    cmds:
+      - task --list
+
+  install:
+    desc: ~/.claude に組み込む。CHARACTER でキャラクターを選ぶ (例 task install CHARACTER=zundamon。省略時は前回のまま)
+    deps: [check-env]
+    cmds:
+      - bash install.sh {{.CHARACTER}}
+
+  uninstall:
+    desc: install で組み込んだものを取り除く
+    deps: [check-env]
+    cmds:
+      - bash uninstall.sh
+
+  characters:
+    desc: キャラクターの一覧 (* が今選んでいるもの)
+    deps: [check-env]
+    silent: true
+    cmds:
+      - bash characters.sh
+
+  warm-cache:
+    desc: 読み上げ文を事前合成する (定型文・projects.json を編集したとき、キャラクターを切り替えたときに実行。CHARACTER で別のキャラクターも指定できる)
+    deps: [check-env]
+    cmds:
+      - bash warm-cache.sh {{.CHARACTER}}
+
+  dict:
+    desc: dictionary.json の単語を VOICEVOX のユーザー辞書に登録し、その単語を含む文のキャッシュを作り直す
+    deps: [check-env]
+    preconditions:
+      - sh: bash -c 'command -v curl' >/dev/null
+        msg: "bash から curl が見つかりません"
+    cmds:
+      - bash dict.sh
+
+  check-env:
+    internal: true
+    silent: true
+    preconditions:
+      - sh: bash -c 'command -v jq' >/dev/null
+        msg: "bash から jq が見つかりません。jq を入れて、MSYS2 / Git Bash の bash が PATH の先頭に来ているか確認してください"
