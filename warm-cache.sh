@@ -18,7 +18,7 @@ if [[ -z $speaker ]]; then
 fi
 if [[ ! -f $exe ]]; then
   echo "VoicevoxRunCached.exe が見つかりません: $exe" >&2
-  echo "voicevox-run-cached で task install するか、環境変数 VOICEVOX_EXE で場所を指定してください" >&2
+  echo "voicevox-run-cached で task install するか、環境変数 VOICEVOX_RUN_CACHED_EXE で場所を指定してください" >&2
   exit 1
 fi
 

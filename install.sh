@@ -49,5 +49,5 @@ echo "声と定型文はすぐ切り替わります。口調 (🔊 行) は Clau
 if [[ ! -f $exe ]]; then
   echo
   echo "注意: VoicevoxRunCached.exe が見つかりません: $exe"
-  echo "  voicevox-run-cached で task install するか、環境変数 VOICEVOX_EXE で場所を指定してください"
+  echo "  voicevox-run-cached で task install するか、環境変数 VOICEVOX_RUN_CACHED_EXE で場所を指定してください"
 fi

@@ -23,10 +23,10 @@ fi
 character=${character:-tsumugi}
 char_dir="$repo/characters/$character"
 
-# 既定は voicevox-run-cached の `task install` の入れ先。違う場所に入れたときは環境変数 VOICEVOX_EXE で指定する
+# 既定は voicevox-run-cached の `task install` の入れ先。違う場所に入れたときは環境変数 VOICEVOX_RUN_CACHED_EXE で指定する
 # (C:\Users\... を C:/Users/... にするだけ。MSYS2 の bash はこの形のまま実行できる)
 localappdata=${LOCALAPPDATA:-}
-exe=${VOICEVOX_EXE:-"${localappdata//\\//}/Programs/VoicevoxRunCached/VoicevoxRunCached.exe"}
+exe=${VOICEVOX_RUN_CACHED_EXE:-"${localappdata//\\//}/Programs/VoicevoxRunCached/VoicevoxRunCached.exe"}
 
 # キャラクターの話者 ID (character.json が無ければ空)
 speaker_of() {

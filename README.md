@@ -78,7 +78,7 @@ Claude Code の Hooks で、作業の節目を VOICEVOX のキャラクターの
 ## 必要なもの
 
 - [VOICEVOX](https://voicevox.hiroshiba.jp/) (エンジンは VoicevoxRunCached が自動で起動する)
-- `VoicevoxRunCached.exe` — voicevox-run-cached リポジトリで `task install` すると既定の場所 (`%LOCALAPPDATA%\Programs\VoicevoxRunCached\`) に入る。違う場所に入れたときは環境変数 `VOICEVOX_EXE` で指定する
+- [voicevox-run-cached](https://github.com/ted-sharp/voicevox-run-cached) の `VoicevoxRunCached.exe` — そのリポジトリで `task install` すると既定の場所 (`%LOCALAPPDATA%\Programs\VoicevoxRunCached\`) に入る。違う場所に入れたときは環境変数 `VOICEVOX_RUN_CACHED_EXE` で指定する
 - MSYS2 / Git Bash の bash と `jq` (`task dict` には `curl` も使う。Git for Windows に入っている)
 - [Task](https://taskfile.dev) (無くても可)
 
@@ -105,7 +105,7 @@ task uninstall                    # 取り除く
 | `VOICEVOX_HOOK` | `off` で常に止める / `on` で非対話のセッションでも動かす |
 | `VOICEVOX_CHARACTER` | キャラクターを一時的に変える (プロジェクトの `.claude/settings.local.json` の `env` に書けば、そのプロジェクトだけ声も口調も変わる) |
 | `VOICEVOX_PROJECT_NAME` | 通知の先頭に付ける名前 |
-| `VOICEVOX_EXE` | `VoicevoxRunCached.exe` の場所 |
+| `VOICEVOX_RUN_CACHED_EXE` | `VoicevoxRunCached.exe` の場所 |
 | `VOICEVOX_URL` | `task dict` が使うエンジンの URL (既定は VoicevoxRunCached の `appsettings.json` の `BaseUrl`) |
 
 ## ファイル
@@ -130,9 +130,9 @@ task uninstall                    # 取り除く
 再生せずに、何を読み上げるかだけ確かめる (`VOICEVOX_CHARACTER` で選択中以外のキャラクターも試せる):
 
 ```bash
-jq -n '{hook_event_name:"Stop", last_assistant_message:"本文\n🔊 できたよ！"}' | VOICEVOX_EXE=echo bash voicevox-hook.sh
+jq -n '{hook_event_name:"Stop", last_assistant_message:"本文\n🔊 できたよ！"}' | VOICEVOX_RUN_CACHED_EXE=echo bash voicevox-hook.sh
 # → -- できたよ！ -s 8
-jq -n --arg cwd 'C:\git\sttify' '{hook_event_name:"Notification", notification_type:"idle_prompt", cwd:$cwd}' | VOICEVOX_CHARACTER=zundamon VOICEVOX_EXE=echo bash voicevox-hook.sh
+jq -n --arg cwd 'C:\git\sttify' '{hook_event_name:"Notification", notification_type:"idle_prompt", cwd:$cwd}' | VOICEVOX_CHARACTER=zundamon VOICEVOX_RUN_CACHED_EXE=echo bash voicevox-hook.sh
 # → -- エスティーティーファイ、ボクのこと、忘れてないのだ？ -s 3  (定型文はランダム)
 bash voice-rules.sh   # SessionStart で渡す内容
 ```
