@@ -69,11 +69,13 @@ plan=$(jq -r --slurpfile current "$current" '
   | @tsv
 ' "$dictionary") || exit 1
 
+# 登録済みで読みも同じ単語は数だけ出す (数百語あるので 1 行ずつ出すと、登録・更新・失敗の行が埋もれる)
 changed=0
+same=0
 while IFS=$'\t' read -r op uuid surface reading accent query; do
   [[ -z $op ]] && continue
   case $op in
-    same)   echo "そのまま: $surface → $reading"; continue ;;
+    same)   same=$((same + 1)); continue ;;
     add)    curl -sf --max-time 10 -X POST "$url/user_dict_word?$query" >/dev/null ;;
     update) curl -sf --max-time 10 -X PUT "$url/user_dict_word/$uuid?$query" >/dev/null ;;
   esac
@@ -84,6 +86,7 @@ while IFS=$'\t' read -r op uuid surface reading accent query; do
     echo "失敗: $surface → $reading (読みはカタカナ、アクセントは読みの拍数以下にする)" >&2
   fi
 done <<<"$plan"
+echo "そのまま: $same 語 (登録済みで読みも同じ)"
 
 [[ $changed == 1 ]] || exit 0
 echo
