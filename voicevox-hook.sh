@@ -22,8 +22,9 @@ line=$(jq -r \
   --slurpfile c "$char_dir/character.json" \
   --slurpfile m "$char_dir/messages.json" \
   --slurpfile p "$projects" \
+  --slurpfile rd "$readings" \
   --argjson r "$RANDOM" \
-  --arg name "${VOICEVOX_PROJECT_NAME:-}" '
+  --arg name "${VOICEVOX_PROJECT_NAME:-}" "$jq_speech_text"'
   ($m[0]) as $msgs
   | def pick(k): ($msgs[k] // $msgs.default) as $a | $a[$r % ($a | length)];
   # 最後の空でない行が 🔊 で始まるときだけ、その行を使う (途中のコード例などは拾わない)
@@ -40,7 +41,8 @@ line=$(jq -r \
    elif .hook_event_name == "Notification" then
      project_name as $n | (if $n != "" then $n + "、" else "" end) + pick(.notification_type // "default")
    else pick("default") end) as $text
-  | "\($c[0].engine // "voicevox")\t\($c[0].speaker)\t\($text[0:80])"
+  | ($c[0].engine // "voicevox") as $engine
+  | "\($engine)\t\($c[0].speaker)\t\($text | speech_text($engine; $rd))"
 ')
 
 [[ $line == *$'\t'*$'\t'* ]] || exit 0

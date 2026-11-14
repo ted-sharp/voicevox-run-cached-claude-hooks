@@ -3,6 +3,8 @@
 #   character : 使うキャラクター (characters/ の下のフォルダ名)。環境変数 VOICEVOX_CHARACTER > .character > tsumugi の順に決める
 #   char_dir  : そのキャラクターのフォルダ (character.json / messages.json / VOICE.md)
 #   exe       : VoicevoxRunCached.exe の場所
+#   readings  : VOICEVOX 以外のエンジンで読みを直す置き換え表 (readings.json。無ければ /dev/null)
+#   jq_speech_text : 読み上げる文を作る jq の関数 (フックと warm-cache.sh で同じ文にするため共有する)
 #   speaker_of / engine_of / voice_disabled : 下の関数
 
 # フックは応答のたびに動くので、Windows で遅いプロセス起動 (dirname / cygpath / tr など) を避けて bash の組み込みで済ませる
@@ -27,6 +29,20 @@ char_dir="$repo/characters/$character"
 # (C:\Users\... を C:/Users/... にするだけ。MSYS2 の bash はこの形のまま実行できる)
 localappdata=${LOCALAPPDATA:-}
 exe=${VOICEVOX_RUN_CACHED_EXE:-"${localappdata//\\//}/Programs/VoicevoxRunCached/VoicevoxRunCached.exe"}
+
+# dictionary.json (VOICEVOX のユーザー辞書) は VOICEPEAK / CeVIO AI には効かないので、それらのエンジンでは
+# 読み上げる前に readings.json の表記を読みに置き換える (例: CeVIO は文中の「千冬」を「センフユ」と読む)
+readings="$repo/readings.json"
+[[ -f $readings ]] || readings=/dev/null
+
+# jq の関数 speech_text($engine; $rd): 文を読み上げる形にする ($rd は --slurpfile で読んだ readings.json)
+#   VOICEVOX 以外なら readings.json で置き換え、最後に 80 文字で切る (置き換えてから切るので、warm-cache.sh も同じ順にする)
+jq_speech_text='
+  def speech_text($engine; $rd):
+    (if ($engine | ascii_downcase) == "voicevox" then .
+     else reduce (($rd[0] // {}) | to_entries[] | select(.key != "")) as $e (.; split($e.key) | join($e.value)) end)
+    | .[0:80];
+'
 
 # キャラクターの話者 (VOICEVOX は ID、ほかのエンジンはキャスト名など。character.json が無ければ空)
 speaker_of() {

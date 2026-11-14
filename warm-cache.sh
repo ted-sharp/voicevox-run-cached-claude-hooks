@@ -28,13 +28,15 @@ fi
 projects="$repo/projects.json";     [[ -f $projects ]] || projects=/dev/null
 dictionary="$repo/dictionary.json"; [[ -f $dictionary ]] || dictionary=/dev/null
 
-# 読み上げ文の候補 (フックと同じく 80 文字で切る)。--dict-refresh では辞書の表記を含むもの (大文字小文字は区別しない) だけ
-texts=$(jq -r -n --arg mode "$mode" \
-  --slurpfile m "$char_dir/messages.json" --slurpfile p "$projects" --slurpfile d "$dictionary" '
+# 読み上げ文の候補 (フックと同じく speech_text で readings.json の置き換えと 80 文字の切り詰めをする)。
+# --dict-refresh では辞書の表記を含むもの (大文字小文字は区別しない) だけ
+texts=$(jq -r -n --arg mode "$mode" --arg engine "$engine" \
+  --slurpfile m "$char_dir/messages.json" --slurpfile p "$projects" --slurpfile d "$dictionary" \
+  --slurpfile rd "$readings" "$jq_speech_text"'
   $m[0] as $msgs
   | ([$msgs[][]]
      + [($p[0] // {})[] as $n | $msgs | to_entries[] | select(.key != "Stop") | .value[] | "\($n)、\(.)"])
-  | map(.[0:80]) | unique[]
+  | map(speech_text($engine; $rd)) | unique[]
   | if $mode == "dict" then
       select(. as $t | any(($d[0] // {}) | keys[]; ascii_downcase as $k | $t | ascii_downcase | contains($k)))
     else . end
