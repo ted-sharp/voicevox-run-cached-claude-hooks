@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # Claude Code Hooks (Stop / Notification) から呼ぶ音声通知。声と定型文は選んだキャラクター (config.sh) のもの
+#   合成エンジンと話者は character.json の engine (省略時は voicevox) と speaker。--engine を常に付けるので
+#   VoicevoxRunCached の Synthesis.Engine には左右されない
 #   Stop        : 応答の最後の行が「🔊 」で始まっていれば、その行 (CC 自身が書いた報告) を読み上げる。無ければ定型文
 #   Notification: notification_type ごとの定型文 (無い種類は default) の先頭にプロジェクト名を付ける
 #                 名前は 環境変数 VOICEVOX_PROJECT_NAME > projects.json[フォルダ名] > フォルダ名
@@ -38,11 +40,14 @@ line=$(jq -r \
    elif .hook_event_name == "Notification" then
      project_name as $n | (if $n != "" then $n + "、" else "" end) + pick(.notification_type // "default")
    else pick("default") end) as $text
-  | "\($c[0].speaker)\t\($text[0:80])"
+  | "\($c[0].engine // "voicevox")\t\($c[0].speaker)\t\($text[0:80])"
 ')
 
-speaker=${line%%$'\t'*}
-text=${line#*$'\t'}
-[[ -n $speaker && -n $text && $line == *$'\t'* ]] || exit 0
+[[ $line == *$'\t'*$'\t'* ]] || exit 0
+engine=${line%%$'\t'*}
+rest=${line#*$'\t'}
+speaker=${rest%%$'\t'*}
+text=${rest#*$'\t'}
+[[ -n $engine && -n $speaker && -n $text ]] || exit 0
 
-exec "$exe" -- "$text" -s "$speaker"
+exec "$exe" -- "$text" --engine "$engine" -s "$speaker"

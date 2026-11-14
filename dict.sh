@@ -6,7 +6,7 @@
 #                    priority: 0〜10、省略時は 5。エンジンの辞書の読みに負けるとき (VS が「バーサス」になる など) に上げる
 #                    ハイフンを含む表記 (Hyper-V など) は、エンジンがハイフンで区切ってしまうので効かない
 # 登録済みの表記は読みを更新し、dictionary.json に無い単語は消さない (VOICEVOX の画面で登録したものを残す)
-# 最後に、辞書の単語を含む読み上げ文のキャッシュを全キャラクター分作り直す
+# 最後に、辞書の単語を含む読み上げ文のキャッシュを VOICEVOX の全キャラクター分作り直す
 # エンジンの URL は環境変数 VOICEVOX_URL。無ければ VoicevoxRunCached の appsettings.json の BaseUrl、それも無ければ http://127.0.0.1:50021
 
 set -u
@@ -26,10 +26,11 @@ fi
 url=${url:-http://127.0.0.1:50021}
 url=${url%/}
 
-# エンジンが動いていなければ VoicevoxRunCached に起動させる (speakers はエンジンに接続するので自動起動が働く)
+# エンジンが動いていなければ VoicevoxRunCached に起動させる (speakers はエンジンに接続するので自動起動が働く。
+# Synthesis.Engine が VOICEVOX 以外でも VOICEVOX を起動するように --engine を付ける)
 if ! curl -sf --max-time 5 "$url/version" >/dev/null; then
   echo "エンジンを起動します..."
-  "$exe" speakers >/dev/null 2>&1 </dev/null
+  "$exe" speakers --engine voicevox >/dev/null 2>&1 </dev/null
   if ! curl -sf --max-time 5 "$url/version" >/dev/null; then
     echo "VOICEVOX エンジンに接続できません: $url" >&2
     exit 1

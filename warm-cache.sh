@@ -3,7 +3,8 @@
 #   使い方: bash warm-cache.sh [キャラクター]                  (省略時は今選んでいるもの)
 #           bash warm-cache.sh --dict-refresh [キャラクター]   (dictionary.json の表記を含む文だけ作り直す。dict.sh から使う)
 # 対象は messages.json の定型文と、projects.json の名前ごとの「<名前>、<通知の定型文>」
-# 定型文や projects.json を編集したら実行しておくと、初回から即座に鳴る
+# 定型文や projects.json を編集したら実行しておくと、初回から即座に鳴る (VOICEPEAK は 1 文 10 秒ほどかかるので特に)
+# --dict-refresh は VOICEVOX のキャラクターだけ (dictionary.json は VOICEVOX のユーザー辞書にしか効かない)
 
 set -u
 mode=warm
@@ -16,6 +17,8 @@ if [[ -z $speaker ]]; then
   echo "キャラクターが見つかりません: $character" >&2
   exit 1
 fi
+engine=$(engine_of)
+[[ $mode == dict && $engine != voicevox ]] && exit 0
 if [[ ! -f $exe ]]; then
   echo "VoicevoxRunCached.exe が見つかりません: $exe" >&2
   echo "voicevox-run-cached で task install するか、環境変数 VOICEVOX_RUN_CACHED_EXE で場所を指定してください" >&2
@@ -39,13 +42,13 @@ texts=$(jq -r -n --arg mode "$mode" \
 
 [[ -z $texts ]] && exit 0
 if [[ $mode == dict ]]; then
-  echo "キャラクター: $character (話者 $speaker) — 辞書の単語を含む文を作り直します"
+  echo "キャラクター: $character ($engine / 話者 $speaker) — 辞書の単語を含む文を作り直します"
   refresh=(--refresh)
 else
-  echo "キャラクター: $character (話者 $speaker)"
+  echo "キャラクター: $character ($engine / 話者 $speaker)"
   refresh=()
 fi
 while IFS= read -r text; do
   echo "合成: $text"
-  "$exe" -- "$text" -s "$speaker" --no-play "${refresh[@]}" --log-level warn </dev/null
+  "$exe" -- "$text" --engine "$engine" -s "$speaker" --no-play "${refresh[@]}" --log-level warn </dev/null
 done <<<"$texts"
