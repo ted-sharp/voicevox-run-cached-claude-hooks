@@ -1,6 +1,6 @@
 # voicevox-run-cached-claude-hooks
 
-Claude Code の Hooks で、作業の節目を VOICEVOX のキャラクターの声で知らせる。
+Claude Code の Hooks で、作業の節目を VOICEVOX (と VOICEPEAK / CeVIO AI) のキャラクターの声で知らせる。
 読み上げる文は Claude Code 自身が書く (応答の最後の `🔊 ` 行)。書かれていないときや通知では定型文を使う。
 
 `~/.claude/settings.json` (ユーザー全体) に組み込むので、どのプロジェクトで Claude Code を使っても有効になる。
@@ -20,33 +20,47 @@ Claude Code の Hooks で、作業の節目を VOICEVOX のキャラクターの
 
 ## キャラクター
 
-`characters/<名前>/` に 1 キャラクターずつ置く。`task characters` で一覧を表示する。口調は VOICEVOX 公式のキャラクター紹介 (一人称・性格) に合わせてある。
+`characters/<名前>/` に 1 キャラクターずつ置く。`task characters` で一覧を表示する。口調は公式のキャラクター紹介 (一人称・性格) と公式のセリフ集に合わせてある。
 
-| 名前 | 話者 ID | キャラクター | 利用規約 |
-|---|---|---|---|
-| `tsumugi` (既定) | 8 | 春日部つむぎ | [規約](https://tsumugi-official.studio.site/rule) |
-| `zundamon` | 3 | ずんだもん | [規約](https://zunko.jp/con_ongen_kiyaku.html) |
-| `metan` | 2 | 四国めたん | [規約](https://zunko.jp/con_ongen_kiyaku.html) |
-| `himari` | 14 | 冥鳴ひまり | [規約](https://meimeihimari.wixsite.com/himari/terms-of-use) |
-| `bii` | 58 | 猫使ビィ | [規約](https://nekotukarb.wixsite.com/nekonohako/利用規約) |
-| `hanamaru` | 69 | 満別花丸 | [規約](https://100hanamaru.wixsite.com/manbetsu-hanamaru/rule) |
-| `usagi` | 61 | 中国うさぎ | [規約](https://zunko.jp/con_ongen_kiyaku.html) |
-| `nana` | 54 | 春歌ナナ | [規約](https://nanahira.jp/haruka_nana/guideline.html) |
-| `mochiko` | 20 | もち子さん | [規約](https://vtubermochio.wixsite.com/mochizora/利用規約) |
-| `nurserobo` | 47 | ナースロボ＿タイプＴ | [規約](https://www.krnr.top/rules) |
+| 名前 | エンジン | 話者 | キャラクター | 利用規約 |
+|---|---|---|---|---|
+| `tsumugi` (既定) | VOICEVOX | 8 | 春日部つむぎ | [規約](https://tsumugi-official.studio.site/rule) |
+| `zundamon` | VOICEVOX | 3 | ずんだもん | [規約](https://zunko.jp/con_ongen_kiyaku.html) |
+| `metan` | VOICEVOX | 2 | 四国めたん | [規約](https://zunko.jp/con_ongen_kiyaku.html) |
+| `himari` | VOICEVOX | 14 | 冥鳴ひまり | [規約](https://meimeihimari.wixsite.com/himari/terms-of-use) |
+| `bii` | VOICEVOX | 58 | 猫使ビィ | [規約](https://nekotukarb.wixsite.com/nekonohako/利用規約) |
+| `hanamaru` | VOICEVOX | 69 | 満別花丸 | [規約](https://100hanamaru.wixsite.com/manbetsu-hanamaru/rule) |
+| `usagi` | VOICEVOX | 61 | 中国うさぎ | [規約](https://zunko.jp/con_ongen_kiyaku.html) |
+| `nana` | VOICEVOX | 54 | 春歌ナナ | [規約](https://nanahira.jp/haruka_nana/guideline.html) |
+| `mochiko` | VOICEVOX | 20 | もち子さん | [規約](https://vtubermochio.wixsite.com/mochizora/利用規約) |
+| `nurserobo` | VOICEVOX | 47 | ナースロボ＿タイプＴ | [規約](https://www.krnr.top/rules) |
+| `chifuyu` | CeVIO AI | 花隈千冬 | 花隈千冬 | [ガイドライン](https://tokyo6.tokyo/guidelines/) / [CeVIO AI の利用範囲](https://www.ah-soft.com/commercial/cevio/private/index.html) |
+| `una` | VOICEPEAK | Otomachi Una | 音街ウナ | [規約](https://www.ssw.co.jp/products/talk/voicepeak_una/license.html) |
 
 各フォルダの中身:
 
 | ファイル | 役割 |
 |---|---|
-| `character.json` | 表示名 (`name`)、話者 ID (`speaker`)、利用規約の URL (`terms`) |
+| `character.json` | 表示名 (`name`)、合成エンジン (`engine`: `voicevox` / `voicepeak` / `cevio`。省略時は `voicevox`)、話者 (`speaker`)、利用規約の URL (`terms`) |
 | `messages.json` | 定型文 (Stop / 通知の種類ごと) |
 | `VOICE.md` | 口調のルール (Claude Code が `🔊` 行を書くときに使う) |
 
 - 切り替えは `task install CHARACTER=zundamon`。選んだものは `.character` に保存され (Git には入れない)、次からは `task install` だけで同じキャラクターになる
 - 声と定型文はすぐ切り替わる。口調 (`🔊` 行) は SessionStart で渡すので、Claude Code の次のセッション (または `/clear`) から
-- 追加するときは既存のフォルダをコピーして 3 つのファイルを書き換える。話者 ID は `VoicevoxRunCached.exe speakers` で調べる (スタイル違いも別の ID なので、たとえば `zundamon-amaama` として話者 1 で作れる)
-- 利用規約: このリポジトリはキャラクター名と口調の説明だけを含み、音声は含まない。**生成した音声を公開するとき** (動画など) は「VOICEVOX:ずんだもん」のようなクレジットが必要で、キャラクターごとの規約にも従う ([VOICEVOX 利用規約](https://voicevox.hiroshiba.jp/term/))
+- 追加するときは既存のフォルダをコピーして 3 つのファイルを書き換える。話者は `VoicevoxRunCached.exe speakers --engine <エンジン>` で調べる
+  - VOICEVOX は話者 ID (数値)。スタイル違いも別の ID なので、たとえば `zundamon-amaama` として話者 1 で作れる
+  - VOICEPEAK はナレーター名、CeVIO AI はキャスト名。感情も `"花隈千冬:嬉しい=70,普通=30"` のように書ける
+- 利用規約: このリポジトリはキャラクター名と口調の説明だけを含み、音声は含まない。**生成した音声を公開するとき** (動画など) は「VOICEVOX:ずんだもん」のようなクレジットが必要で、キャラクターごとの規約にも従う ([VOICEVOX 利用規約](https://voicevox.hiroshiba.jp/term/))。VOICEPEAK / CeVIO AI のキャラクターは、それぞれの製品の使用許諾とキャラクターのガイドラインに従う
+
+### VOICEPEAK / CeVIO AI のキャラクター
+
+`engine` が `voicepeak` / `cevio` のキャラクターは、VoicevoxRunCached の `--engine` で合成する (VOICEVOX エンジンは使わない)。
+
+- 製品版のソフトとキャラクターのライセンスが必要 (`chifuyu` は CeVIO AI の花隈千冬、`una` は VOICEPEAK の音街ウナ)
+- **初めての文は遅い**。VOICEPEAK は 1 文 10 秒ほど、CeVIO AI は起動に 5 秒ほどかかる。`task warm-cache` で定型文を合成しておけば通知はすぐ鳴る (Claude が書く `🔊` 行は毎回違うので、そちらは遅れて鳴る)
+- CeVIO AI は起動していなければ自動で起動し、ウィンドウが表示される
+- `dictionary.json` (`task dict`) は VOICEVOX のユーザー辞書なので効かない。英単語の読みはそれぞれのソフトの辞書で直す (`VOICE.md` のルールどおり、`🔊` 行には英単語を書かせない)
+- フィラー (VoicevoxRunCached の `Filler.Enabled`) を使うなら、`VoicevoxRunCached.exe --init --engine cevio -s 花隈千冬` のようにそのエンジン・話者の分を生成しておく
 
 ## プロジェクト名と読み方
 
@@ -73,12 +87,13 @@ Claude Code の Hooks で、作業の節目を VOICEVOX のキャラクターの
 - `priority` は 0〜10 (省略時は 5)。エンジンの辞書の読みに負けるとき (`VS` が「バーサス」、`.NET` が「ネット」になる) に上げる
 - 大文字と小文字は区別される (`JSON` と `json` は別に登録する)。ハイフンを含む表記 (`Hyper-V`、`UTF-8`) は、エンジンがハイフンで区切ってしまうので効かない
 - 登録済みの単語は読みを更新し、`dictionary.json` に無い単語は消さない (VOICEVOX の画面で登録したものを残す)
-- 登録後、その単語を含む読み上げ文のキャッシュを作り直す。ユーザー辞書は PC ごとなので、別の PC では `task dict` をもう一度実行する
+- 登録後、その単語を含む読み上げ文のキャッシュを作り直す (VOICEVOX のキャラクターだけ)。ユーザー辞書は PC ごとなので、別の PC では `task dict` をもう一度実行する
 
 ## 必要なもの
 
 - [VOICEVOX](https://voicevox.hiroshiba.jp/) (エンジンは VoicevoxRunCached が自動で起動する)
-- [voicevox-run-cached](https://github.com/ted-sharp/voicevox-run-cached) の `VoicevoxRunCached.exe` — そのリポジトリで `task install` すると既定の場所 (`%LOCALAPPDATA%\Programs\VoicevoxRunCached\`) に入る。違う場所に入れたときは環境変数 `VOICEVOX_RUN_CACHED_EXE` で指定する
+- [voicevox-run-cached](https://github.com/ted-sharp/voicevox-run-cached) 3.1 以降 (`--engine` 対応版) の `VoicevoxRunCached.exe` — そのリポジトリで `task install` すると既定の場所 (`%LOCALAPPDATA%\Programs\VoicevoxRunCached\`) に入る。違う場所に入れたときは環境変数 `VOICEVOX_RUN_CACHED_EXE` で指定する。古い版だとフックが鳴らない (`task install` が注意を出す)
+- (任意) [VOICEPEAK](https://www.ah-soft.com/voice/) / [CeVIO AI](https://cevio.jp/) — そのエンジンのキャラクターを使うときだけ
 - MSYS2 / Git Bash の bash と `jq` (`task dict` には `curl` も使う。Git for Windows に入っている)
 - [Task](https://taskfile.dev) (無くても可)
 
@@ -114,11 +129,11 @@ task uninstall                    # 取り除く
 |---|---|
 | `voicevox-hook.sh` | Stop / Notification フック。読み上げる文を決めて再生する |
 | `voice-rules.sh` | SessionStart フック。`🔊` 行のルールと口調を出力する |
-| `config.sh` | 共通設定 (キャラクターの決定、exe の場所、非対話の判定) |
+| `config.sh` | 共通設定 (キャラクターの決定、エンジンと話者、exe の場所、非対話の判定) |
 | `VOICE.md` | Claude Code に `🔊` 行を書かせる共通ルール |
-| `characters/` | キャラクターごとの話者 ID・定型文・口調 |
+| `characters/` | キャラクターごとのエンジン・話者・定型文・口調 |
 | `projects.json` | フォルダ名 → 読み上げる名前 |
-| `dictionary.json` | VOICEVOX のユーザー辞書に登録する単語 |
+| `dictionary.json` | VOICEVOX のユーザー辞書に登録する単語 (VOICEPEAK / CeVIO AI には効かない) |
 | `Taskfile.yml` | `task install` などの入口 |
 | `install.sh` / `uninstall.sh` / `lib.sh` | `~/.claude/settings.json` への組み込み・取り外し |
 | `characters.sh` | キャラクターの一覧 |
@@ -131,9 +146,11 @@ task uninstall                    # 取り除く
 
 ```bash
 jq -n '{hook_event_name:"Stop", last_assistant_message:"本文\n🔊 できたよ！"}' | VOICEVOX_RUN_CACHED_EXE=echo bash voicevox-hook.sh
-# → -- できたよ！ -s 8
+# → -- できたよ！ --engine voicevox -s 8
 jq -n --arg cwd 'C:\git\sttify' '{hook_event_name:"Notification", notification_type:"idle_prompt", cwd:$cwd}' | VOICEVOX_CHARACTER=zundamon VOICEVOX_RUN_CACHED_EXE=echo bash voicevox-hook.sh
-# → -- エスティーティーファイ、ボクのこと、忘れてないのだ？ -s 3  (定型文はランダム)
+# → -- エスティーティーファイ、ボクのこと、忘れてないのだ？ --engine voicevox -s 3  (定型文はランダム)
+jq -n '{hook_event_name:"Stop", last_assistant_message:"本文"}' | VOICEVOX_CHARACTER=chifuyu VOICEVOX_RUN_CACHED_EXE=echo bash voicevox-hook.sh
+# → -- できました！確認してください。 --engine cevio -s 花隈千冬  (🔊 行が無いので Stop の定型文)
 bash voice-rules.sh   # SessionStart で渡す内容
 ```
 

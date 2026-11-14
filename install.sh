@@ -39,15 +39,25 @@ jq --arg voice "$voice_cmd" --arg rules "$rules_cmd" --arg nm "$notification_mat
 ' "$settings.bak" >"$settings.tmp"
 mv "$settings.tmp" "$settings"
 
-echo "組み込みました (キャラクター: $character / $(jq -r '.name' "$char_dir/character.json") / 話者 $speaker)"
+engine=$(engine_of)
+echo "組み込みました (キャラクター: $character / $(jq -r '.name' "$char_dir/character.json") / $engine / 話者 $speaker)"
 echo "  $settings ← SessionStart: $rules_cmd"
 echo "  $settings ← Stop / Notification: $voice_cmd"
 remove_legacy_import
 echo "声と定型文はすぐ切り替わります。口調 (🔊 行) は Claude Code の次のセッションから反映されます"
 
-# フックは失敗しても黙って終わるので、読み上げに使う exe が無ければここで知らせる
+# フックは失敗しても黙って終わるので、読み上げに使う exe が無い・古いときはここで知らせる
 if [[ ! -f $exe ]]; then
   echo
   echo "注意: VoicevoxRunCached.exe が見つかりません: $exe"
   echo "  voicevox-run-cached で task install するか、環境変数 VOICEVOX_RUN_CACHED_EXE で場所を指定してください"
+elif ! "$exe" --help 2>&1 </dev/null | grep -q -- '--engine'; then
+  echo
+  echo "注意: VoicevoxRunCached.exe が古く、--engine に対応していません: $exe"
+  echo "  フックは --engine を付けて呼ぶので、このままでは鳴りません。voicevox-run-cached を更新して task install してください"
+fi
+
+if [[ $engine != voicevox ]]; then
+  echo
+  echo "$engine は初めての文の合成に時間がかかるので、task warm-cache で定型文を合成しておくと通知がすぐ鳴ります"
 fi

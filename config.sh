@@ -3,7 +3,7 @@
 #   character : 使うキャラクター (characters/ の下のフォルダ名)。環境変数 VOICEVOX_CHARACTER > .character > tsumugi の順に決める
 #   char_dir  : そのキャラクターのフォルダ (character.json / messages.json / VOICE.md)
 #   exe       : VoicevoxRunCached.exe の場所
-#   speaker_of / voice_disabled : 下の関数
+#   speaker_of / engine_of / voice_disabled : 下の関数
 
 # フックは応答のたびに動くので、Windows で遅いプロセス起動 (dirname / cygpath / tr など) を避けて bash の組み込みで済ませる
 
@@ -28,9 +28,14 @@ char_dir="$repo/characters/$character"
 localappdata=${LOCALAPPDATA:-}
 exe=${VOICEVOX_RUN_CACHED_EXE:-"${localappdata//\\//}/Programs/VoicevoxRunCached/VoicevoxRunCached.exe"}
 
-# キャラクターの話者 ID (character.json が無ければ空)
+# キャラクターの話者 (VOICEVOX は ID、ほかのエンジンはキャスト名など。character.json が無ければ空)
 speaker_of() {
   jq -r '.speaker // empty' "$char_dir/character.json" 2>/dev/null || true
+}
+
+# キャラクターの合成エンジン (voicevox / voicepeak / cevio。character.json の engine を小文字にしたもの、省略時は voicevox)
+engine_of() {
+  jq -r '.engine // "voicevox" | ascii_downcase' "$char_dir/character.json" 2>/dev/null || true
 }
 
 # 読み上げと口調の注入を止めるときに真
