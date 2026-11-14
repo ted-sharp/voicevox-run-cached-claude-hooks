@@ -22,7 +22,7 @@ line=$(jq -r \
   --slurpfile c "$char_dir/character.json" \
   --slurpfile m "$char_dir/messages.json" \
   --slurpfile p "$projects" \
-  --slurpfile rd "$readings" \
+  --slurpfile rd "$replacements" \
   --argjson r "$RANDOM" \
   --arg name "${VOICEVOX_PROJECT_NAME:-}" "$jq_speech_text"'
   ($m[0]) as $msgs

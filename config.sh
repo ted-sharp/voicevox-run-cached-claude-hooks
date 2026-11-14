@@ -3,7 +3,7 @@
 #   character : 使うキャラクター (characters/ の下のフォルダ名)。環境変数 VOICEVOX_CHARACTER > .character > tsumugi の順に決める
 #   char_dir  : そのキャラクターのフォルダ (character.json / messages.json / VOICE.md)
 #   exe       : VoicevoxRunCached.exe の場所
-#   readings  : VOICEVOX 以外のエンジンで読みを直す置き換え表 (readings.json。無ければ /dev/null)
+#   replacements : VOICEVOX 以外のエンジンで、読み上げる前に表記を読みに置き換える表 (replacements.json。無ければ /dev/null)
 #   jq_speech_text : 読み上げる文を作る jq の関数 (フックと warm-cache.sh で同じ文にするため共有する)
 #   speaker_of / engine_of / voice_disabled : 下の関数
 
@@ -31,16 +31,23 @@ localappdata=${LOCALAPPDATA:-}
 exe=${VOICEVOX_RUN_CACHED_EXE:-"${localappdata//\\//}/Programs/VoicevoxRunCached/VoicevoxRunCached.exe"}
 
 # dictionary.json (VOICEVOX のユーザー辞書) は VOICEPEAK / CeVIO AI には効かないので、それらのエンジンでは
-# 読み上げる前に readings.json の表記を読みに置き換える (例: CeVIO は文中の「千冬」を「センフユ」と読む)
-readings="$repo/readings.json"
-[[ -f $readings ]] || readings=/dev/null
+# 読み上げる前に replacements.json の表記を読みに置き換える (例: CeVIO は文中の「千冬」を「センフユ」と読む)
+replacements="$repo/replacements.json"
+[[ -f $replacements ]] || replacements=/dev/null
 
-# jq の関数 speech_text($engine; $rd): 文を読み上げる形にする ($rd は --slurpfile で読んだ readings.json)
-#   VOICEVOX 以外なら readings.json で置き換え、最後に 80 文字で切る (置き換えてから切るので、warm-cache.sh も同じ順にする)
+# jq の関数 speech_text($engine; $rd): 文を読み上げる形にする ($rd は --slurpfile で読んだ replacements.json)
+#   1. 引用の括弧「」『』【】を取り除く (どのエンジンでも)
+#      エンジンは括弧を読まず、開きも閉じも同じ短い間 (VOICEVOX で 0.4〜0.5 秒) にするだけなので、聞き手には
+#      括弧の種類も範囲も分からない。引用は間が入るぶん「完了」と → 「カンリョー、ト」と不自然に切れるが、
+#      括弧を取れば「完了と」と自然に読む。丸括弧 () （） は取ると補足が本文に混ざって意味が変わるので、間のまま残す
+#      (VOICE.md で括弧を書かないように頼んでいるが、書かれたときの保険)
+#   2. VOICEVOX 以外なら replacements.json で置き換える
+#   3. 最後に 80 文字で切る (置き換えてから切るので、warm-cache.sh も同じ順にする)
 jq_speech_text='
   def speech_text($engine; $rd):
-    (if ($engine | ascii_downcase) == "voicevox" then .
-     else reduce (($rd[0] // {}) | to_entries[] | select(.key != "")) as $e (.; split($e.key) | join($e.value)) end)
+    gsub("[「」『』【】]"; "")
+    | (if ($engine | ascii_downcase) == "voicevox" then .
+       else reduce (($rd[0] // {}) | to_entries[] | select(.key != "")) as $e (.; split($e.key) | join($e.value)) end)
     | .[0:80];
 '
 
