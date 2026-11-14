@@ -14,6 +14,9 @@ Claude Code の Hooks で、作業の節目を VOICEVOX (と VOICEPEAK / CeVIO A
 | Notification (許可待ち・入力待ち・質問) | `voicevox-hook.sh` | `notification_type` ごとの定型文 (無い種類は `default`) の先頭に、プロジェクト名を付けて読み上げる |
 
 - 読み上げは [voicevox-run-cached](https://github.com/ted-sharp/voicevox-run-cached)。同じ文は 2 回目からキャッシュで即再生される
+- **括弧は書かせず、書かれても引用の括弧は取り除く**。どのエンジンも括弧を読まず、開きも閉じも同じ短い間 (VOICEVOX で 0.4〜0.5 秒) にするだけなので、聞き手には括弧の種類も範囲も分からない
+  - `VOICE.md` で `🔊` 行に括弧を使わないよう頼んでいる
+  - それでも書かれたときのために、フックが「」『』【】を取り除いてから読み上げる (「完了」と → 「カンリョー、ト」と不自然に切れるのが「完了と」になる)。丸括弧は取ると補足が本文に混ざって意味が変わるので、間のまま残す (`config.sh` の `speech_text`)
 - **非対話のセッション (`claude -p` や Agent SDK) では何もしない**。`🔊` 行のルールも渡さないので、スクリプトの出力に `🔊` 行が混ざらない
   - 判定には Claude Code が子プロセスに渡す環境変数 (`CLAUDE_CODE_SESSION_ATTENDED=0` か `CLAUDE_CODE_ENTRYPOINT=sdk-…`) を使う。公式には文書化されていない値なので、変わったときは `config.sh` の `voice_disabled` を直す
   - 環境変数 `VOICEVOX_HOOK=off` で常に止める。`VOICEVOX_HOOK=on` で非対話でも動かす
@@ -57,9 +60,9 @@ Claude Code の Hooks で、作業の節目を VOICEVOX (と VOICEPEAK / CeVIO A
 `engine` が `voicepeak` / `cevio` のキャラクターは、VoicevoxRunCached の `--engine` で合成する (VOICEVOX エンジンは使わない)。
 
 - 製品版のソフトとキャラクターのライセンスが必要 (`chifuyu` は CeVIO AI の花隈千冬、`una` は VOICEPEAK の音街ウナ)
-- **初めての文は遅い**。VOICEPEAK は 1 文 10 秒ほど、CeVIO AI は起動に 5 秒ほどかかる。`task warm-cache` で定型文を合成しておけば通知はすぐ鳴る (Claude が書く `🔊` 行は毎回違うので、そちらは遅れて鳴る)
+- **初めての文は遅い**。VOICEPEAK は 1 文 10 秒ほど、CeVIO AI は起動に 10 秒ほどかかる。`task warm-cache` で定型文を合成しておけば通知はすぐ鳴る (Claude が書く `🔊` 行は毎回違うので、そちらは遅れて鳴る)
 - CeVIO AI は起動していなければ自動で起動し、ウィンドウが表示される
-- `dictionary.json` (`task dict`) は VOICEVOX のユーザー辞書なので効かない。英単語の読みはそれぞれのソフトの辞書で直す (`VOICE.md` のルールどおり、`🔊` 行には英単語を書かせない)
+- `dictionary.json` (`task dict`) は VOICEVOX のユーザー辞書なので効かない。代わりに `replacements.json` で、読み上げる前に表記を読みに置き換える ([VOICEPEAK / CeVIO AI の読みの置き換え](#voicepeak--cevio-ai-の読みの置き換え-replacementsjson))。英単語は `VOICE.md` のルールどおり `🔊` 行に書かせない
 - フィラー (VoicevoxRunCached の `Filler.Enabled`) を使うなら、`VoicevoxRunCached.exe --init --engine cevio -s 花隈千冬` のようにそのエンジン・話者の分を生成しておく
 
 ## プロジェクト名と読み方
@@ -81,13 +84,33 @@ Claude Code の Hooks で、作業の節目を VOICEVOX (と VOICEPEAK / CeVIO A
 }
 ```
 
-- エンジンがそのままでは読めない用語を登録してある。Windows / C# まわり (C#、.NET、LINQ、XAML、JSON、csproj、Win32 など) と .NET のライブラリ (Newtonsoft.Json、System.Text.Json、CommunityToolkit.Mvvm、Npgsql、Rx.NET、R3、log4net、Godot など) を中心に、プログラミング全般 (README、TODO、REST、Nginx、Vue.js、sudo、SaaS など) 、Web 系 (POST、PUT、Three.js、Chart.js、CAPTCHA、npx、Base64 など)、DB 系 (SELECT、JOIN、WHERE、NULL、VARCHAR、psql、Neo4j など)、インフラ・クラウド系 (kubectl、etcd、IAM、WAF、k3s、rsync、systemctl、Traefik など)、一般的な言葉 (Gmail、SDGs、5G、PS5、1st、Ver.、目途、デグレ など)、最近の用語 (Hono、htmx、n8n、ONNX、LoRA、A2A、1on1 など) も広く入れている。登録前にエンジンの読みを確かめ、読み間違えるものだけを入れている
+- エンジンがそのままでは読めない用語を登録してある。Windows / C# まわり (C#、.NET、LINQ、XAML、JSON、csproj、Win32 など) と .NET のライブラリ (Newtonsoft.Json、System.Text.Json、CommunityToolkit.Mvvm、Npgsql、Rx.NET、R3、log4net、Godot など) を中心に、プログラミング全般 (README、TODO、REST、Nginx、Vue.js、sudo、SaaS など) 、Web 系 (POST、PUT、Three.js、Chart.js、CAPTCHA、npx、Base64 など)、DB 系 (SELECT、JOIN、WHERE、NULL、VARCHAR、psql、Neo4j など)、インフラ・クラウド系 (kubectl、etcd、IAM、WAF、k3s、rsync、systemctl、Traefik など)、一般的な言葉 (Gmail、SDGs、5G、PS5、1st、Ver.、目途、デグレ など)、最近の用語 (Hono、htmx、n8n、ONNX、LoRA、A2A、1on1 など)も広く入れている。登録前にエンジンの読みを確かめ、読み間違えるものだけを入れている
+- キャラクター名: VOICEVOX・CeVIO AI・VOICEPEAK の日本語のキャラクター (VOICEVOX 44 人、CeVIO AI 14 人、VOICEPEAK 24 人。公式のふりがなで正しい読みを確かめた) の名前を「次は○○で鳴ります」のような文に入れて確かめ、読み間違えるもの (花隈千冬、剣崎雌雄、小夜/SAYO、夏色花梨、小春六花、双葉湊音、彩澄しゅお、重音テト、星界、狐子、裏命、羽累 など) を入れている。`六花` は優先度を 9 にしないと文の中で「ロッカ」になるので、`六花亭` も登録して守っている。`IA` と `ONE` は一般の英語の読みを壊すので入れていない
 - `priority` を上げると、ほかの単語の一部にも当たりやすくなる (`sed` を 10 にすると `sedan` が「セドアン」になったので外した。`VS` を 10 にしたので、小文字の `vs` も「ブイエス」と読む。`Hono` を 10 にすると `Honolulu` が「ホノ・ルール」になったので、`Honolulu` も登録して守っている)
 - 読みはカタカナ。`accent` はアクセント核の位置 (何拍目の後で下がるか)。省略時は後ろから 3 拍目 (外来語や略語でよくある位置。「シーシャ'ープ」「ドットネ'ット」)
 - `priority` は 0〜10 (省略時は 5)。エンジンの辞書の読みに負けるとき (`VS` が「バーサス」、`.NET` が「ネット」になる) に上げる
 - 大文字と小文字は区別される (`JSON` と `json` は別に登録する)。ハイフンを含む表記 (`Hyper-V`、`UTF-8`) は、エンジンがハイフンで区切ってしまうので効かない
 - 登録済みの単語は読みを更新し、`dictionary.json` に無い単語は消さない (VOICEVOX の画面で登録したものを残す)
 - 登録後、その単語を含む読み上げ文のキャッシュを作り直す (VOICEVOX のキャラクターだけ)。ユーザー辞書は PC ごとなので、別の PC では `task dict` をもう一度実行する
+
+### VOICEPEAK / CeVIO AI の読みの置き換え (`replacements.json`)
+
+VOICEPEAK / CeVIO AI には `dictionary.json` が効かないので、**フックが読み上げる文の文字列を置き換える**。`replacements.json` は「表記 → 読み」の置き換え表で、VOICEVOX 以外のキャラクターのときだけ、書いてある順に置き換えてから合成する (VOICEVOX のキャラクターでは置き換えない)。
+
+```json
+{
+  "千冬": "チフユ",
+  "波音リツ": "ナミネリツ",
+  "No.7": "ナンバーセブン"
+}
+```
+
+- キャラクター名を入れてある。VOICEVOX・CeVIO AI・VOICEPEAK の日本語のキャラクターの名前を CeVIO AI に「次は○○で鳴ります」のような文で読ませ (外部連携の発音記号の取得で確かめた)、読み間違えるものを入れた。VOICEVOX のキャラクターの多く (波音リツ →「ナミオンリツ」、青山龍星 →「アオヤマリュウホシ」など) と、CeVIO / VOICEPEAK のキャラクターのうち文の中で崩れるもの (六花、湊音、星界など) が入っている
+- VOICEPEAK は読みを調べる手段が無いので確かめていないが、同じ置き換えがかかる
+- 読みはカタカナで書く (ひらがなだと前後のひらがなとつながって区切りが変わる。CeVIO AI で「次はなみねりつで」が「じは…」になった)
+- 単純な文字列の置き換えなので、ほかの言葉の一部にも当たる。ふつうの言葉と重なる表記はフルネームで書く (`波音` は「なみおと」、`雨晴` は地名なので `波音リツ`・`雨晴はう` にしている)。短い表記と長い表記が重なるときは、長いほうを先に書く
+- 置き換えたあとの文でキャッシュするので、`replacements.json` を変えたら `task warm-cache` をやり直す (定型文に置き換える表記が無ければ不要)
+- それぞれのソフトのユーザー辞書 (CeVIO AI の単語辞書、VOICEPEAK のユーザー辞書) に登録してもよい。こちらは PC ごとに画面から登録する
 
 ## 必要なもの
 
@@ -134,6 +157,7 @@ task uninstall                    # 取り除く
 | `characters/` | キャラクターごとのエンジン・話者・定型文・口調 |
 | `projects.json` | フォルダ名 → 読み上げる名前 |
 | `dictionary.json` | VOICEVOX のユーザー辞書に登録する単語 (VOICEPEAK / CeVIO AI には効かない) |
+| `replacements.json` | VOICEPEAK / CeVIO AI で、読み上げる前に文を置き換える表 (表記 → 読み) |
 | `Taskfile.yml` | `task install` などの入口 |
 | `install.sh` / `uninstall.sh` / `lib.sh` | `~/.claude/settings.json` への組み込み・取り外し |
 | `characters.sh` | キャラクターの一覧 |
