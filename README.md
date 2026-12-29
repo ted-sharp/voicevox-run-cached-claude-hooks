@@ -84,9 +84,10 @@ Claude Code の Hooks で、作業の節目を VOICEVOX (と VOICEPEAK / CeVIO A
 }
 ```
 
-- エンジンがそのままでは読めない用語を登録してある。Windows / C# まわり (C#、.NET、LINQ、XAML、JSON、csproj、Win32 など) と .NET のライブラリ (Newtonsoft.Json、System.Text.Json、CommunityToolkit.Mvvm、Npgsql、Rx.NET、R3、log4net、Godot など) を中心に、プログラミング全般 (README、TODO、REST、Nginx、Vue.js、sudo、SaaS など) 、Web 系 (POST、PUT、Three.js、Chart.js、CAPTCHA、npx、Base64 など)、DB 系 (SELECT、JOIN、WHERE、NULL、VARCHAR、psql、Neo4j など)、インフラ・クラウド系 (kubectl、etcd、IAM、WAF、k3s、rsync、systemctl、Traefik など)、一般的な言葉 (Gmail、SDGs、5G、PS5、1st、Ver.、目途、デグレ など)、最近の用語 (Hono、htmx、n8n、ONNX、LoRA、A2A、1on1 など)、医療系 (DICOM、PACS、HL7、FHIR、SpO2、HbA1c、mmHg、褥瘡、嚥下、口腔、偽陽性、細胞診 など)、ゲーム系 (Emu、MAME、PCSX2、Steam、PvP、MOD、roguelike、UE5、VSync、鍛冶、初見殺し、同接 など) も広く入れている。登録前にエンジンの読みを確かめ、読み間違えるものだけを入れている
+- エンジンがそのままでは読めない用語を登録してある。Windows / C# まわり (C#、.NET、LINQ、XAML、JSON、csproj、Win32 など) と .NET のライブラリ (Newtonsoft.Json、System.Text.Json、CommunityToolkit.Mvvm、Npgsql、Rx.NET、R3、log4net、Godot など) を中心に、プログラミング全般 (README、TODO、REST、Nginx、Vue.js、sudo、SaaS など) 、Web 系 (POST、PUT、Three.js、Chart.js、CAPTCHA、npx、Base64 など)、DB 系 (SELECT、JOIN、WHERE、NULL、VARCHAR、psql、Neo4j など)、インフラ・クラウド系 (kubectl、etcd、IAM、WAF、k3s、rsync、systemctl、Traefik など)、一般的な言葉 (Gmail、SDGs、5G、PS5、1st、Ver.、目途、デグレ など)、最近の用語 (Hono、htmx、n8n、ONNX、LoRA、A2A、1on1 など)、医療系 (DICOM、PACS、HL7、FHIR、SpO2、HbA1c、mmHg、褥瘡、嚥下、口腔、偽陽性、細胞診 など)、ゲーム系 (Emu、MAME、PCSX2、Steam、PvP、MOD、roguelike、UE5、VSync、鍛冶、初見殺し、同接 など)、3D 系 (Houdini、NURBS、NeRF、quaternion、Euler、Bezier、LiDAR、DX12、6DoF、四元数、視錐台、被写界深度、大域照明 など) も広く入れている。登録前にエンジンの読みを確かめ、読み間違えるものだけを入れている
 - キャラクター名: VOICEVOX・CeVIO AI・VOICEPEAK の日本語のキャラクター (VOICEVOX 44 人、CeVIO AI 14 人、VOICEPEAK 24 人。公式のふりがなで正しい読みを確かめた) の名前を「次は○○で鳴ります」のような文に入れて確かめ、読み間違えるもの (花隈千冬、剣崎雌雄、小夜/SAYO、夏色花梨、小春六花、双葉湊音、彩澄しゅお、重音テト、星界、狐子、裏命、羽累 など) を入れている。`六花` は優先度を 9 にしないと文の中で「ロッカ」になるので、`六花亭` も登録して守っている。`IA` と `ONE` は一般の英語の読みを壊すので入れていない
 - 登録しても元の読みのままのときは `priority` を上げる (`HIS`、`PET`、`EMU`、`口腔`、`火傷`、`鍛冶` などは 10 にした)。上げすぎるとほかの言葉を壊すので、効く中でいちばん低い値にする (`悪心` は 10 だと「最悪心が折れる」が「サイオシン」になるので 9、`小技` は 6)
+- `裏面` は「ウラメン」にしている (3D やゲーム、物の裏側の面ではこちらで、カードや用紙の裏でも通じる)。「リメン」と読む決まった言い方は別に登録して守っている (`裏面工作`、`裏面史`、`裏面参照`、`裏面記載`、`裏面照射`、`裏面に続く`、`裏面に記載`、`表裏面`)。`replacements.json` にも同じ語を `裏面` より先に入れてある
 - `priority` を上げると、ほかの単語の一部にも当たりやすくなる (`sed` を 10 にすると `sedan` が「セドアン」になったので外した。`VS` を 10 にしたので、小文字の `vs` も「ブイエス」と読む。`Hono` を 10 にすると `Honolulu` が「ホノ・ルール」になったので、`Honolulu` も登録して守っている)
 - 読みはカタカナ。`accent` はアクセント核の位置 (何拍目の後で下がるか)。省略時は後ろから 3 拍目 (外来語や略語でよくある位置。「シーシャ'ープ」「ドットネ'ット」)
 - `priority` は 0〜10 (省略時は 5)。エンジンの辞書の読みに負けるとき (`VS` が「バーサス」、`.NET` が「ネット」になる) に上げる
@@ -107,9 +108,9 @@ VOICEPEAK / CeVIO AI には `dictionary.json` が効かないので、**フッ�
 ```
 
 - キャラクター名を入れてある。VOICEVOX・CeVIO AI・VOICEPEAK の日本語のキャラクターの名前を CeVIO AI に「次は○○で鳴ります」のような文で読ませ (外部連携の発音記号の取得で確かめた)、読み間違えるものを入れた。VOICEVOX のキャラクターの多く (波音リツ →「ナミオンリツ」、青山龍星 →「アオヤマリュウホシ」など) と、CeVIO / VOICEPEAK のキャラクターのうち文の中で崩れるもの (六花、湊音、星界など) が入っている
-- 医療系・ゲーム系の用語も入れてある (DICOM、PACS、FHIR、褥瘡、嚥下、口腔、Emu、PCSX2、roguelike、鍛冶 など)。`dictionary.json` に足した語を CeVIO AI に読ませ、読み間違えるもののうち、ほかの言葉の一部に当たりにくいものだけを入れた。短い略語 (`RIS`、`HIS`、`PET`、`MOD`、`TAS` は `RISC`、`HISTORY`、`MODE`、`TASK` に当たる) と、ほかの言葉に当たる漢字 (`悪心` は「最悪心が」、`小技` は「最小技術」、`入外` は「輸入外車」) は入れていない
+- 医療系・ゲーム系・3D 系の用語も入れてある (DICOM、PACS、FHIR、褥瘡、嚥下、口腔、Emu、PCSX2、roguelike、鍛冶、Houdini、NURBS、quaternion、四元数、視錐台 など)。`dictionary.json` に足した語を CeVIO AI に読ませ、読み間違えるもののうち、ほかの言葉の一部に当たりにくいものだけを入れた。短い略語 (`RIS`、`HIS`、`PET`、`MOD`、`TAS` は `RISC`、`HISTORY`、`MODE`、`TASK` に当たる) と、ほかの言葉に当たる漢字 (`悪心` は「最悪心が」、`小技` は「最小技術」、`入外` は「輸入外車」) は入れていない
 - VOICEPEAK は読みを調べる手段が無いので確かめていないが、同じ置き換えがかかる
-- 読みはカタカナで書く (ひらがなだと前後のひらがなとつながって区切りが変わる。CeVIO AI で「次はなみねりつで」が「じは…」になった)。例外は `Emu` の「えみゅ」で、CeVIO AI はカタカナの「エミュ」を「エミユ」と読むのでひらがなにしている (`Cocos2d` も「ココスツーディー」だと崩れるので「ココスツウディー」)
+- 読みはカタカナで書く (ひらがなだと前後のひらがなとつながって区切りが変わる。CeVIO AI で「次はなみねりつで」が「じは…」になった)。例外は `Emu` の「えみゅ」で、CeVIO AI はカタカナの「エミュ」を「エミユ」と読むのでひらがなにしている (`Cocos2d` も「ココスツーディー」だと崩れるので「ココスツウディー」、`被写界深度` は「ヒシャカイ」が「ヒシヤカイ」になるので「ひしゃかい深度」)
 - 単純な文字列の置き換えなので、ほかの言葉の一部にも当たる。ふつうの言葉と重なる表記はフルネームで書く (`波音` は「なみおと」、`雨晴` は地名なので `波音リツ`・`雨晴はう` にしている)。短い表記と長い表記が重なるときは、長いほうを先に書く
 - 置き換えたあとの文でキャッシュするので、`replacements.json` を変えたら `task warm-cache` をやり直す (定型文に置き換える表記が無ければ不要)
 - それぞれのソフトのユーザー辞書に登録してもよい (`replacements.json` で置き換えたあとの文が辞書にかかる)。辞書は PC ごとなので、画面から登録する
